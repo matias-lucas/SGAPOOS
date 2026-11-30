@@ -4,16 +4,12 @@ import java.time.temporal.ChronoUnit;
 
 public class Pagamento {
 
-    // Taxas fixas da imobiliária para atraso (2% de multa e 1% de juros ao mês)
+    
     private static final double MULTA = 0.02;
     private static final double JUROS_AO_MES = 0.01;
-
-    // Dados básicos da parcela
     private final int numeroParcela;
     private LocalDate vencimento;
     private double valorAluguel;
-
-    // Dados preenchidos quando o pagamento é realizado
     private LocalDate dataPagamento;
     private double valorMulta;
     private double valorJuros;
@@ -21,10 +17,8 @@ public class Pagamento {
     private boolean pago;
     private boolean repassado;
 
-    // Construtor: cria a parcela em aberto (em Java, números começam em 0.0 e booleans em false)
     public Pagamento(int numeroParcela, LocalDate vencimento, double valorAluguel) {
         if (numeroParcela <= 0) {
-            // Bloqueia parcela inválida e envia o erro para o try/catch da Main
             throw new IllegalArgumentException("O número da parcela deve ser maior que zero.");
         }
         this.numeroParcela = numeroParcela;
@@ -32,13 +26,11 @@ public class Pagamento {
         setValorAluguel(valorAluguel);
     }
 
-    // Simula quanto custaria pagar a parcela em uma data específica, sem alterar os dados
     public double calcularValorDevido(LocalDate data) {
         if (data == null) {
             throw new IllegalArgumentException("A data para cálculo não pode ser nula.");
         }
-
-        // Se a data informada for menor ou igual ao vencimento, não há atraso
+        
         if (data.compareTo(this.vencimento) <= 0) {
             return this.valorAluguel;
         }
@@ -48,8 +40,7 @@ public class Pagamento {
         double juros = this.valorAluguel * (JUROS_AO_MES / 30.0) * diasAtraso;
         return this.valorAluguel + multa + juros;
     }
-
-    // Registra o pagamento da parcela, calculando multa e juros se estiver atrasada
+    
     public double darBaixa(LocalDate data) {
         if (data == null) {
             throw new IllegalArgumentException("A data de pagamento não pode ser nula.");
@@ -60,7 +51,6 @@ public class Pagamento {
 
         this.dataPagamento = data;
 
-        // Se a data de pagamento for maior que o vencimento, cobra multa e juros
         if (data.compareTo(this.vencimento) > 0) {
             long diasAtraso = ChronoUnit.DAYS.between(this.vencimento, data);
             this.valorMulta = this.valorAluguel * MULTA;
@@ -72,7 +62,6 @@ public class Pagamento {
         return this.valorTotalPago;
     }
 
-    // Verifica se a parcela ainda não foi paga e se já passou do vencimento
     public boolean estaAtrasado(LocalDate hoje) {
         if (hoje == null) {
             throw new IllegalArgumentException("A data de referência não pode ser nula.");
@@ -80,12 +69,10 @@ public class Pagamento {
         return !this.pago && hoje.compareTo(this.vencimento) > 0;
     }
 
-    // Atualiza o valor do aluguel da parcela (usado no reajuste anual do contrato)
     public void atualizarValor(double novoValor) {
         setValorAluguel(novoValor);
     }
 
-    // Marca que o valor dessa parcela já foi repassado ao proprietário
     public void marcarComoRepassado() {
         if (!this.pago) {
             throw new IllegalStateException("Não é possível repassar uma parcela que ainda não foi paga.");
@@ -96,7 +83,6 @@ public class Pagamento {
         this.repassado = true;
     }
 
-    // Getters e Setters com validações
     public int getNumeroParcela() {
         return numeroParcela;
     }
@@ -150,7 +136,6 @@ public class Pagamento {
         return repassado;
     }
 
-    // Retorna os dados da parcela formatados para exibição no console
     @Override
     public String toString() {
         DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
