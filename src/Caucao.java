@@ -19,8 +19,8 @@ public class Caucao implements Garantia {
     }
 
     @Override
-    public String getDescricao() {
-        return "caução no valor de R$ " + this.valorDepositado;
+    public String getGarantia() {
+        return "Caução no valor de R$ " + this.valorDepositado;
     }
 }
 

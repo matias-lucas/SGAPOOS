@@ -28,7 +28,7 @@ public class Fianca implements Garantia {
     }
 
     @Override
-    public String getDescricao(){
+    public String getGarantia(){
         return null;
     }
 
