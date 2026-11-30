@@ -18,8 +18,13 @@ public class Contrato {
     List<Inquilino> inquilino;
     Garantia garantia;
 
-    public Contrato(Imovel imovel, Inquilino inquilino, Garantia garantia, double valorAluguel,
+    public Contrato(Imovel imovel, List<Inquilino> inquilino, Garantia garantia, double valorAluguel,
                     LocalDate dataInicio, int prazoMeses, double porcAdministracao) {
+        for(Inquilino i : inquilino){
+            if(!i.getNomeLimpo()){
+                throw new IllegalArgumentException("O inquilino não possui nome limpo!");
+            }
+        }
         if(!garantia.validarGarantia(imovel.getValorAluguel())){
             throw new IllegalArgumentException("A garantia não cumpre os requisitos!");
         }
@@ -38,7 +43,7 @@ public class Contrato {
         this.porcAdministracao = porcAdministracao;
         this.situacaoVigencia = StatusLocacao.ATIVA;
     }
-    public Contrato(Imovel imovel, Inquilino inquilino, Garantia garantia, double valorAluguel,
+    public Contrato(Imovel imovel, List<Inquilino> inquilino, Garantia garantia, double valorAluguel,
                     LocalDate dataInicio, int prazoMeses){
         this(imovel, inquilino, garantia, valorAluguel, dataInicio, prazoMeses, PORC_ADM_PADRAO);
     }
