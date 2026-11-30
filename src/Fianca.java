@@ -1,30 +1,35 @@
+import java.util.List;
+
 public class Fianca implements Garantia {
 
-    private String nomeFiador;
-    private double rendaMensal;
+    List<Fiador> fiador;
 
-    public Fianca(String nomeFiador, double rendaMensal) {
-        if (nomeFiador == null || nomeFiador.isBlank() || rendaMensal <= 0) {
-
-            throw new IllegalArgumentException("Nome ou renda de fiador NÃO encontrado");
-
-        }
-        this.nomeFiador = nomeFiador;
-        this.rendaMensal = rendaMensal;
+    public Fianca(List<Fiador> fiador) {
+        this.fiador = fiador;
     }
 
     @Override
-    public boolean validar(double valorAluguel) {
-        if (this.rendaMensal >= 3 * valorAluguel) {
-            return true;
-        } else {
+    public boolean validarGarantia(double valorAluguel) {
+        if(fiador == null || fiador.isEmpty()){
             return false;
         }
+        double somaRendaFiadores = 0;
+        boolean alguemTemImovel = false;
+        for(Fiador f : fiador){
+            if(!f.getNomeLimpo()){
+                return false;
+            }
+            if(f.getPossuiImovel()){
+                alguemTemImovel = true;
+            }
+            somaRendaFiadores += f.getRendaMensal();
+        }
+        return somaRendaFiadores >= valorAluguel * 3 || alguemTemImovel;
     }
 
     @Override
-    public String getDescricao() {
-        return "Fiador " + this.nomeFiador + " com renda mensal no valor de R$ " + this.rendaMensal;
+    public String getDescricao(){
+        return null;
     }
 
 }

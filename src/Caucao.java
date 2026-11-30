@@ -10,8 +10,8 @@ public class Caucao implements Garantia {
     }
 
     @Override
-    public boolean validar(double valorAluguel) {
-        if (this.valorDepositado >= 3 * valorAluguel) {
+    public boolean validarGarantia(double valorAluguel) {
+        if(this.valorDepositado >= 3 * valorAluguel) {
             return true;
         } else {
             return false;

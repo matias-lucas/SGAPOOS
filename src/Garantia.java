@@ -1,5 +1,5 @@
 public interface Garantia {
-    boolean validar (double valorAluguel);
+    boolean validarGarantia(double valorAluguel);
 
     String getDescricao ();
 }

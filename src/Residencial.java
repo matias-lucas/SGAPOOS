@@ -52,8 +52,7 @@ public class Residencial extends Imovel {
     public int getQtdVagasGaragem() {
         return qtdVagasGaragem;
     }
-    public int setQtdVagasGaragem(int qtdVagas) {
+    public void setQtdVagasGaragem(int qtdVagas) {
         this.qtdVagasGaragem = qtdVagas;
     }
-
 }
