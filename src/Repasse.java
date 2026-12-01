@@ -1,6 +1,6 @@
 import java.time.LocalDate;
 
-public final class Repasse {
+public class Repasse {
 
     private LocalDate data;
     private double valorBruto;
