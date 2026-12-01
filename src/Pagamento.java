@@ -4,11 +4,11 @@ public class Pagamento {
 
     private final int numeroParcela;
     private LocalDate vencimento;
-    private double valorAluguel;
+    private double valorAluguel;    //colocar em um contrutor;
     private LocalDate dataPagamento;
-    private double valorMulta;
-    private double valorJuros;
-    private double valorTotalPago;
+    private double valorMulta;  //colocar em um construtor;
+    private double valorJuros;  //colocar em um contrutor;
+    private double valorTotalPago;  //fazer ele cauculado
     private boolean pago;
     private boolean repassado;
 
@@ -26,10 +26,29 @@ public class Pagamento {
         this.repassado = false;
     }
 
+<<<<<<< HEAD
     // baixa sem multa e sem juros
     public double darBaixa(LocalDate data) {
         if (data == null) {
             throw new IllegalArgumentException("Precisa ter data de pagamento");
+=======
+    public double calcularValorDevido(LocalDate data) {     //fodase
+        if (data == null) {
+            throw new IllegalArgumentException("Data invalida");
+        }
+        if (data.compareTo(vencimento) <= 0) {
+            return valorAluguel;
+        }
+        long dias = ChronoUnit.DAYS.between(vencimento, data);
+        double multa = valorAluguel * MULTA;
+        double juros = valorAluguel * (JUROS_AO_MES / 30.0) * dias;
+        return valorAluguel + multa + juros;
+    }
+
+    public double darBaixa(LocalDate data) {        //vai receber data, valor juros e valor multa;
+        if (data == null) {                             
+            throw new IllegalArgumentException("Data de pagamento invalida");
+>>>>>>> origin/matheus
         }
         if (data.compareTo(this.vencimento) > 0) {
             throw new IllegalStateException("A parcela está atrasada, informe a multa e os juros");
@@ -60,7 +79,7 @@ public class Pagamento {
         return this.valorTotalPago;
     }
 
-    public boolean estaAtrasado(LocalDate hoje) {
+    public boolean estaAtrasado(LocalDate hoje) {       //
         if (hoje == null) {
             throw new IllegalArgumentException("Precisa da data para verificar se ta atrasado");
         }
@@ -72,6 +91,14 @@ public class Pagamento {
         } else {
             return false;
         }
+<<<<<<< HEAD
+=======
+        return !pago && hoje.compareTo(vencimento) > 0;
+    }
+
+    public void atualizarValor(double novoValor) {      //fodase;
+        setValorAluguel(novoValor);
+>>>>>>> origin/matheus
     }
 
     public void marcarComoRepassado() {
