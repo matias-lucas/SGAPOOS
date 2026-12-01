@@ -1,12 +1,7 @@
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 
 public class Pagamento {
 
-    
-    private static final double MULTA = 0.02;
-    private static final double JUROS_AO_MES = 0.01;
     private final int numeroParcela;
     private LocalDate vencimento;
     private double valorAluguel;
@@ -19,66 +14,72 @@ public class Pagamento {
 
     public Pagamento(int numeroParcela, LocalDate vencimento, double valorAluguel) {
         if (numeroParcela <= 0) {
-            throw new IllegalArgumentException("O número da parcela deve ser maior que zero.");
+            throw new IllegalArgumentException("O número da parcela deve ser maior que zero");
         }
         this.numeroParcela = numeroParcela;
         setVencimento(vencimento);
         setValorAluguel(valorAluguel);
+        this.valorMulta = 0;
+        this.valorJuros = 0;
+        this.valorTotalPago = 0;
+        this.pago = false;
+        this.repassado = false;
     }
 
-    public double calcularValorDevido(LocalDate data) {
-        if (data == null) {
-            throw new IllegalArgumentException("A data para cálculo não pode ser nula.");
-        }
-        
-        if (data.compareTo(this.vencimento) <= 0) {
-            return this.valorAluguel;
-        }
-
-        long diasAtraso = ChronoUnit.DAYS.between(this.vencimento, data);
-        double multa = this.valorAluguel * MULTA;
-        double juros = this.valorAluguel * (JUROS_AO_MES / 30.0) * diasAtraso;
-        return this.valorAluguel + multa + juros;
-    }
-    
+    // baixa sem multa e sem juros
     public double darBaixa(LocalDate data) {
         if (data == null) {
-            throw new IllegalArgumentException("A data de pagamento não pode ser nula.");
+            throw new IllegalArgumentException("Precisa ter data de pagamento");
+        }
+        if (data.compareTo(this.vencimento) > 0) {
+            throw new IllegalStateException("A parcela está atrasada, informe a multa e os juros");
+        }
+        return darBaixa(data, 0, 0);
+    }
+
+    // baixa com multa e juros informados
+    public double darBaixa(LocalDate data, double multa, double juros) {
+        if (data == null) {
+            throw new IllegalArgumentException("Precisa ter data de pagamento");
         }
         if (this.pago) {
-            throw new IllegalStateException("A parcela " + this.numeroParcela + " já está paga.");
+            throw new IllegalStateException("parcela ja foi paga");
         }
-
+        if (data.compareTo(this.vencimento) <= 0) {
+            if (multa > 0 || juros > 0) {
+                throw new IllegalArgumentException("Pagamento OK, sem multa ou juros");
+            }
+        }
         this.dataPagamento = data;
-
-        if (data.compareTo(this.vencimento) > 0) {
-            long diasAtraso = ChronoUnit.DAYS.between(this.vencimento, data);
-            this.valorMulta = this.valorAluguel * MULTA;
-            this.valorJuros = this.valorAluguel * (JUROS_AO_MES / 30.0) * diasAtraso;
-        }
-
-        this.valorTotalPago = this.valorAluguel + this.valorMulta + this.valorJuros;
+        this.valorMulta = multa;
+        this.valorJuros = juros;
+        this.valorTotalPago = this.valorAluguel;
+        this.valorTotalPago += this.valorMulta;
+        this.valorTotalPago += this.valorJuros;
         this.pago = true;
         return this.valorTotalPago;
     }
 
     public boolean estaAtrasado(LocalDate hoje) {
         if (hoje == null) {
-            throw new IllegalArgumentException("A data de referência não pode ser nula.");
+            throw new IllegalArgumentException("Precisa da data para verificar se ta atrasado");
         }
-        return !this.pago && hoje.compareTo(this.vencimento) > 0;
-    }
-
-    public void atualizarValor(double novoValor) {
-        setValorAluguel(novoValor);
+        if (this.pago) {
+            return false;
+        }
+        if (hoje.compareTo(this.vencimento) > 0) {
+            return true;
+        } else {
+            return false;
+        }
     }
 
     public void marcarComoRepassado() {
         if (!this.pago) {
-            throw new IllegalStateException("Não é possível repassar uma parcela que ainda não foi paga.");
+            throw new IllegalStateException("Parcela não foi paga");
         }
         if (this.repassado) {
-            throw new IllegalStateException("A parcela " + this.numeroParcela + " já foi repassada.");
+            throw new IllegalStateException("Parcela foi repassada");
         }
         this.repassado = true;
     }
@@ -90,10 +91,9 @@ public class Pagamento {
     public LocalDate getVencimento() {
         return vencimento;
     }
-
     public void setVencimento(LocalDate vencimento) {
         if (vencimento == null) {
-            throw new IllegalArgumentException("A data de vencimento não pode ser nula.");
+            throw new IllegalArgumentException("Vencimento tem que ter data");
         }
         this.vencimento = vencimento;
     }
@@ -101,13 +101,12 @@ public class Pagamento {
     public double getValorAluguel() {
         return valorAluguel;
     }
-
     public void setValorAluguel(double valorAluguel) {
         if (valorAluguel <= 0) {
-            throw new IllegalArgumentException("O valor do aluguel deve ser maior que zero.");
+            throw new IllegalArgumentException("Valor do aluguel nao pode ser zero ou negativo");
         }
         if (this.pago) {
-            throw new IllegalStateException("Não é possível alterar o valor de uma parcela já paga.");
+            throw new IllegalStateException("parcela foi paga, nao pode mudar o valor do aluguel");
         }
         this.valorAluguel = valorAluguel;
     }
@@ -138,26 +137,19 @@ public class Pagamento {
 
     @Override
     public String toString() {
-        DateTimeFormatter formato = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-        String status = "EM ABERTO";
-
+        String situacao;
         if (this.pago) {
-            status = "PAGA em " + this.dataPagamento.format(formato);
+            situacao = "Paga em " + this.dataPagamento;
             if (this.repassado) {
-                status += " (Repassada)";
+                situacao = situacao + " (repassada)";
             }
+        } else {
+            situacao = "Em aberto";
         }
-
-        return String.format(
-                "Parcela %d | Vencimento: %s | Status: %s%n"
-                + "  Aluguel: R$ %.2f | Multa: R$ %.2f | Juros: R$ %.2f | Total Pago: R$ %.2f",
-                this.numeroParcela,
-                this.vencimento.format(formato),
-                status,
-                this.valorAluguel,
-                this.valorMulta,
-                this.valorJuros,
-                this.valorTotalPago
-        );
+        return "Parcela " + this.numeroParcela + " | Vencimento: " + this.vencimento + " | " + situacao
+                + " | Aluguel: R$ " + this.valorAluguel
+                + " | Multa: R$ " + this.valorMulta
+                + " | Juros: R$ " + this.valorJuros
+                + " | Total pago: R$ " + this.valorTotalPago;
     }
 }
