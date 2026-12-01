@@ -119,20 +119,27 @@ public class Contrato {
     }
 
     public Pagamento buscarPagamento(int id){
+        boolean achou = false;
         for (Pagamento p : pagamentos){
             if(p.getNumeroParcela() == id){
+                achou = true;
                 return p;
             }
+        }
+        if(!achou){
+            throw new IllegalArgumentException("Parcela informada não existe!");
         }
         return null;
     }
     public Pagamento buscarPagamento(LocalDate dataVencimento){
+        boolean achou = false;
         for(Pagamento p : pagamentos){
             if(p.getVencimento().equals(dataVencimento)){
+                achou = true;
                 return p;
             }
         }
-        return null;
+        throw new IllegalArgumentException("O referido contrato não possui nenhuma parcela que vence na data informada!");
     }
 
     public void reajustar(double porcentagem, LocalDate data){
@@ -167,6 +174,25 @@ public class Contrato {
         }
         pagamentos.removeAll(semVencerNemPagar);
         this.situacaoVigencia =  StatusLocacao.ENCERRADA;
+    }
+
+    public List<Repasse> gerarRepasse(int numeroParcela, LocalDate data){
+        Pagamento p = buscarPagamento(numeroParcela);
+        List<Repasse> repasse = new ArrayList<>();
+        if(!p.isPago()){
+            throw new IllegalArgumentException("Repasse é feito somente após o pagamento do aluguel.");
+        }
+        if(p.isRepassado()){
+            throw new IllegalArgumentException("Esse pagamento já foi repassado em " + p.getDataPagamento());
+        }
+
+        double valorBruto = p.getValorTotalPago();
+        double taxaImobiliaria = valorBruto * (this.getPorcAdministracao() / 100);
+        double valorLiquido = valorBruto - taxaImobiliaria;
+
+        repasse.add(new Repasse(data, valorBruto, valorLiquido, this.getImovel().getProprietario(), p));
+        p.marcarComoRepassado();
+        return repasse;
     }
 
 }
