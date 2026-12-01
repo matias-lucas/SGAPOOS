@@ -29,6 +29,9 @@ public class Contrato {
                     "Valor pré cadastrado foi automaticamente alterado.\n\n");
             imovel.setValorAluguel(valorAluguel);
         }
+        if(!imovel.isDisponivel()){
+            throw new IllegalStateException("Esse imóvel já está alugado!");
+        }
         for(Inquilino i : inquilino){
             if(!i.getNomeLimpo()){
                 throw new IllegalArgumentException("O inquilino não possui nome limpo!");
@@ -166,6 +169,9 @@ public class Contrato {
     }
 
     public void encerrarContrato(LocalDate data){
+        if(this.situacaoVigencia == StatusLocacao.ENCERRADA){
+            throw new IllegalStateException("Contrato já encerrado)");
+        }
         List<Pagamento> semVencerNemPagar = new ArrayList<>();
         for(Pagamento p : pagamentos){
             if(p.getVencimento().isAfter(data) && !p.isPago()){ // Remove pagamentos que não venceram e não foram pagos
@@ -173,26 +179,35 @@ public class Contrato {
             }
         }
         pagamentos.removeAll(semVencerNemPagar);
-        this.situacaoVigencia =  StatusLocacao.ENCERRADA;
+        this.situacaoVigencia = StatusLocacao.ENCERRADA;
+        this.getImovel().setDisponivel();
     }
 
     public List<Repasse> gerarRepasse(int numeroParcela, LocalDate data){
         Pagamento p = buscarPagamento(numeroParcela);
         List<Repasse> repasse = new ArrayList<>();
+
         if(!p.isPago()){
             throw new IllegalArgumentException("Repasse é feito somente após o pagamento do aluguel.");
         }
         if(p.isRepassado()){
-            throw new IllegalArgumentException("Esse pagamento já foi repassado em " + p.getDataPagamento());
+            throw new IllegalArgumentException("Esse pagamento já foi repassado em " + p.getDataRepasse());
         }
 
         double valorBruto = p.getValorTotalPago();
         double taxaImobiliaria = valorBruto * (this.getPorcAdministracao() / 100);
         double valorLiquido = valorBruto - taxaImobiliaria;
 
-        repasse.add(new Repasse(data, valorBruto, valorLiquido, this.getImovel().getProprietario(), p));
-        p.marcarComoRepassado();
+        if(this.getImovel().getProprietarios().size() == 1){
+            repasse.add(new Repasse(data, valorBruto, valorLiquido, this.getImovel().getProprietarios().getFirst(), p));
+        } else {
+            List<Proprietario> donos = this.getImovel().getProprietarios();
+            double liquidoPorDono = valorLiquido / donos.size();
+            for(Proprietario dono : donos){
+                repasse.add(new Repasse(data, valorBruto, liquidoPorDono, dono, p));
+            }
+        }
+        p.marcarComoRepassado(data);
         return repasse;
     }
-
 }

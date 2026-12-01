@@ -6,11 +6,12 @@ public class Pagamento {
     private LocalDate vencimento;
     private double valorAluguel;    //colocar em um contrutor;
     private LocalDate dataPagamento;
-    private double valorMulta;  //colocar em um construtor;
-    private double valorJuros;  //colocar em um contrutor;
-    private double valorTotalPago;  //fazer ele cauculado
-    private boolean pago;
-    private boolean repassado;
+    private double valorMulta = 0;  //colocar em um construtor;
+    private double valorJuros = 0.0;  //colocar em um contrutor;
+    private double valorTotalPago = 0.0;  //fazer ele cauculado
+    private boolean pago = false;
+    private boolean repassado = false;
+    private LocalDate dataRepasse;
 
     public Pagamento(int numeroParcela, LocalDate vencimento, double valorAluguel) {
         if (numeroParcela <= 0) {
@@ -19,36 +20,18 @@ public class Pagamento {
         this.numeroParcela = numeroParcela;
         setVencimento(vencimento);
         setValorAluguel(valorAluguel);
-        this.valorMulta = 0;
-        this.valorJuros = 0;
-        this.valorTotalPago = 0;
-        this.pago = false;
-        this.repassado = false;
     }
 
-    // baixa sem multa e sem juros
-    public double darBaixa(LocalDate data) {
-        if (data == null) {
-            throw new IllegalArgumentException("Precisa ter data de pagamento");
-        }
-        if (data.compareTo(this.vencimento) > 0) {
-            throw new IllegalStateException("A parcela está atrasada, informe a multa e os juros");
-        }
-        return darBaixa(data, 0, 0);
-    }
-
-    // baixa com multa e juros informados
     public double darBaixa(LocalDate data, double multa, double juros) {
         if (data == null) {
             throw new IllegalArgumentException("Precisa ter data de pagamento");
         }
-        if (this.pago) {
+        if (this.isPago()) {
             throw new IllegalStateException("parcela ja foi paga");
         }
-        if (data.compareTo(this.vencimento) <= 0) {
-            if (multa > 0 || juros > 0) {
-                throw new IllegalArgumentException("Pagamento OK, sem multa ou juros");
-            }
+        if(!(data.isAfter(this.getVencimento())) && (multa > 0 || juros > 0)){
+            // Se for informado multa e juros mas não estiver vencido
+            throw new IllegalStateException("Foram informados multa e/ou juros, mas o pagamento não está vencido.");
         }
         this.dataPagamento = data;
         this.valorMulta = multa;
@@ -59,6 +42,14 @@ public class Pagamento {
         this.pago = true;
         return this.valorTotalPago;
     }
+    // baixa sem multa e sem juros
+    public double darBaixa(LocalDate data) {
+        if (!data.isBefore(this.getVencimento())){
+            throw new IllegalStateException("Parcela vencida, informe multa e juros");
+        } else {
+            return darBaixa(data, 0.0, 0.0);
+        }
+    }
 
     public boolean estaAtrasado(LocalDate hoje) {       //
         if (hoje == null) {
@@ -67,7 +58,7 @@ public class Pagamento {
         if (this.pago) {
             return false;
         }
-        if (hoje.compareTo(this.vencimento) > 0) {
+        if (hoje.isAfter(this.getVencimento())) {
             return true;
         } else {
             return false;
@@ -75,17 +66,27 @@ public class Pagamento {
     }
 
     public void atualizarValor(double novoValor) {
-        setValorAluguel(novoValor);
+        if (novoValor > 0 && novoValor != this.getValorAluguel()){
+            setValorAluguel(novoValor);
+        } else {
+            throw new IllegalArgumentException("Valor inválido!");
+        }
     }
-
-    public void marcarComoRepassado() {
+    public boolean isRepassado() {
+        return this.repassado;
+    }
+    public void marcarComoRepassado(LocalDate data) {
         if (!this.pago) {
             throw new IllegalStateException("Parcela não foi paga");
         }
         if (this.repassado) {
-            throw new IllegalStateException("Parcela foi repassada");
+            throw new IllegalStateException("Parcela já foi repassada");
         }
+        this.dataRepasse = data;
         this.repassado = true;
+    }
+    public LocalDate getDataRepasse(){
+        return this.dataRepasse;
     }
 
     public int getNumeroParcela() {
@@ -133,10 +134,6 @@ public class Pagamento {
 
     public boolean isPago() {
         return pago;
-    }
-
-    public boolean isRepassado() {
-        return repassado;
     }
 
     @Override

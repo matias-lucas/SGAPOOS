@@ -2,17 +2,17 @@ public class Fiador extends Pessoa {
 
     private Double rendaMensal;
     private Boolean possuiImovel;
-    private Boolean nomeLimpo;
+    private boolean nomeLimpo;
 
     public Fiador (String nome, String cpf, String telefone,
-                   Double rendaMensal, Boolean possuiImovel, Boolean nomeLimpo) {
+                   Double rendaMensal, Boolean possuiImovel, boolean nomeLimpo) {
         super(nome, cpf, telefone);
         this.rendaMensal = rendaMensal;
         this.nomeLimpo = nomeLimpo;
         this.possuiImovel = possuiImovel;
     }
-    public Fiador (String nome, String cpf, String telefone){
-        this(nome, cpf, telefone, null, null, null);
+    public Fiador (String nome, String cpf, String telefone, boolean nomeLimpo){
+        this(nome, cpf, telefone, null, null, nomeLimpo);
     }
 
     public Double getRendaMensal(){
