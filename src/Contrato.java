@@ -58,6 +58,69 @@ public class Contrato {
     public void setValorAluguel(double valorAluguel) {
         this.valorAluguel = valorAluguel;
     }
+    public LocalDate getDataInicio() {
+        return dataInicio;
+    }
+    public void setDataInicio(LocalDate dataInicio) {
+        this.dataInicio = dataInicio;
+    }
+    public int getPrazoMeses() {
+        return prazoMeses;
+    }
+    public void setPrazoMeses(int prazoMeses) {
+        this.prazoMeses = prazoMeses;
+    }
+    public double getPorcAdministracao() {
+        return porcAdministracao;
+    }
+    public void setPorcAdministracao(double porcAdministracao) {
+        this.porcAdministracao = porcAdministracao;
+    }
+
+    private void gerarPagamentos(){
+        for (int i = 1; i <= prazoMeses; i++){
+            pagamentos.add(new Pagamento(i, dataInicio.plusMonths(1), valorAluguel)); // Um por mês até o fim do prazo
+        }
+    }
+
+    public Pagamento registrarPagamento(int numeroParcela, LocalDate dataPagamento, double multa, double juros){
+        Pagamento p = buscarPagamento(numeroParcela);
+        if(p == null){
+            throw new IllegalArgumentException("Parcela informada não existe!");
+        }
+        if(p.isPago()){
+            throw new IllegalArgumentException("A parcela informada já está paga!");
+        }
+        if(p.estaAtrasado(dataPagamento) && (multa == 0.0) || (juros == 0.0)){
+            throw new IllegalArgumentException("Parcela vencida deve haver multa e juros calculado e informado!");
+        }
+        if(!p.estaAtrasado(dataPagamento) && (multa == 0.0) || (juros == 0.0)){
+            p.darBaixa(dataPagamento);
+        } else {
+            p.darBaixa(dataPagamento, multa, juros);
+        }
+        return p;
+    }
+    public Pagamento registrarPagamento(int numeroParcela, LocalDate dataPagamento){
+        return registrarPagamento(numeroParcela, dataPagamento, 0.0, 0.0);
+    }
+
+    public Pagamento buscarPagamento(int id){
+        for (Pagamento p : pagamentos){
+            if(p.getNumeroParcela() == id){
+                return p;
+            }
+        }
+        return null;
+    }
+    public Pagamento buscarPagamento(LocalDate dataVencimento){
+        for(Pagamento p : pagamentos){
+            if(p.getVencimento() == dataVencimento){
+                return p;
+            }
+        }
+        return null;
+    }
 
     public void reajustar(double porcentagem, LocalDate data){
         if(!dataUltimoReajuste.isBefore(data.plusMonths(12))){
@@ -77,8 +140,9 @@ public class Contrato {
         } return false;
     }
 
-    public void encerrar(LocalDate data){
+    public void encerrarContrato(LocalDate data){
         this.situacaoVigencia =  StatusLocacao.ENCERRADA;
+
     }
 
 }
