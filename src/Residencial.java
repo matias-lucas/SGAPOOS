@@ -1,3 +1,5 @@
+import java.util.List;
+
 public class Residencial extends Imovel {
     public enum TiposResidenciais{
         APARTAMENTO, CASA, KITNET;
@@ -9,7 +11,7 @@ public class Residencial extends Imovel {
     private int qtdVagasGaragem;
 
     public Residencial(String tituloImovel, String endereco, double valorAluguel, Double areaTotal,
-                       String descCompleta, Proprietario proprietario,
+                       String descCompleta, List<Proprietario> proprietario,
                        TiposResidenciais tipoImovel, int qtdQuartos, int qtdBanheiros, int qtdVagasGaragem) {
         super(tituloImovel, endereco, valorAluguel, areaTotal,  descCompleta, proprietario);
         this.tipoImovel = tipoImovel;
@@ -18,14 +20,14 @@ public class Residencial extends Imovel {
         this.qtdVagasGaragem = qtdVagasGaragem;
     }
     public Residencial(String tituloImovel, String endereco, double valorAluguel,
-                       String descCompleta, Proprietario proprietario,
+                       String descCompleta, List<Proprietario> proprietario,
                        TiposResidenciais tipoImovel, int qtdQuartos, int qtdBanheiros, int qtdVagasGaragem) {
         this(tituloImovel, endereco, valorAluguel, null,
                 descCompleta, proprietario,
                 tipoImovel, qtdQuartos, qtdBanheiros, qtdVagasGaragem);
     }
     public Residencial(String tituloImovel, String endereco, double valorAluguel,
-                       Proprietario proprietario,
+                       List<Proprietario> proprietario,
                        TiposResidenciais tipoImovel, int qtdQuartos, int qtdBanheiros, int qtdVagasGaragem) {
         this(tituloImovel, endereco, valorAluguel, null, null,
                 proprietario, tipoImovel, qtdQuartos, qtdBanheiros, qtdVagasGaragem);

@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.List;
 
 public abstract class Imovel {
@@ -19,7 +20,7 @@ public abstract class Imovel {
         this.valorAluguel = valorAluguel;
         this.areaTotal = areaTotal;
         this.descCompleta = descCompleta;
-        this.proprietario = proprietario;
+        this.proprietario = new ArrayList<>(proprietario); // Criei uma cópia pro encapsulamento funcionar
     }
     protected Imovel(String tituloImovel, String endereco, double valorAluguel,
                      String descCompleta, List<Proprietario> proprietario){
@@ -34,20 +35,32 @@ public abstract class Imovel {
     public List<Proprietario> getProprietarios(){
         return proprietario;
     }
-    public void alterarProprietario(Proprietario atualProprietario, Proprietario novoProprietario){
-        for (Proprietario p : proprietario){
 
-        }
-    }
-    public void addProprietario(Proprietario proprietario){
-
-    }
-    public void removerProprietario(Proprietario proprietario){
-        List<Proprietario> proprietariosAtuais = this.getProprietarios();
-        for (Proprietario p : proprietariosAtuais){
-            if (p.equals(proprietario) || ){
-
+    public void addProprietario(Proprietario proprietarioAdicionar){
+        for (Proprietario atuais : getProprietarios()){
+            if(atuais.equals(proprietarioAdicionar)){
+                throw new IllegalStateException("O proprietário informado já está vinculado ao imóvel!");
             }
+        }
+        this.proprietario.add(proprietarioAdicionar);
+    }
+    public void removerProprietario(Proprietario proprietarioRemover){
+        List<Proprietario> proprietariosAtuais = this.getProprietarios();
+        int qtdProp = proprietariosAtuais.size();
+        boolean achou = false;
+        for (Proprietario atuais : proprietariosAtuais){
+            if(atuais.equals(proprietarioRemover)){
+                achou = true;
+                break;
+            }
+        }
+        if(!achou) {
+            throw new IllegalArgumentException("A pessoa informada não é proprietária do imóvel");
+        } else if(qtdProp == 1){
+            throw new IllegalStateException("O imóvel não pode ficar sem proprietário! \n" +
+                    "Adicione o substituto antes, e tente novamente.");
+        } else {
+            proprietariosAtuais.remove(proprietarioRemover);
         }
     }
 
