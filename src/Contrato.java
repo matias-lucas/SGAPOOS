@@ -56,6 +56,9 @@ public class Contrato {
         this(imovel, inquilino, garantia, valorAluguel, dataInicio, prazoMeses, PORC_ADM_PADRAO);
     }
 
+    public int getNumero(){
+        return numero;
+    }
     public double getValorAluguel() {
         return valorAluguel;
     }
@@ -65,12 +68,6 @@ public class Contrato {
     public LocalDate getDataInicio() {
         return dataInicio;
     }
-    public void setDataInicio(LocalDate dataInicio) {
-        this.dataInicio = dataInicio;
-    }
-    public int getPrazoMeses() {
-        return prazoMeses;
-    }
     public void setPrazoMeses(int prazoMeses) {
         this.prazoMeses = prazoMeses;
     }
@@ -79,6 +76,18 @@ public class Contrato {
     }
     public void setPorcAdministracao(double porcAdministracao) {
         this.porcAdministracao = porcAdministracao;
+    }
+    public StatusLocacao getSituacaoVigencia() {
+        return situacaoVigencia;
+    }
+    public Imovel getImovel() {
+        return imovel;
+    }
+    public List<Inquilino> getInquilino() {
+        return inquilino;
+    }
+    public List<Pagamento> getPagamentos() {
+        return pagamentos;
     }
 
     private void gerarPagamentos(){
@@ -119,7 +128,7 @@ public class Contrato {
     }
     public Pagamento buscarPagamento(LocalDate dataVencimento){
         for(Pagamento p : pagamentos){
-            if(p.getVencimento() == dataVencimento){
+            if(p.getVencimento().equals(dataVencimento)){
                 return p;
             }
         }
@@ -127,15 +136,20 @@ public class Contrato {
     }
 
     public void reajustar(double porcentagem, LocalDate data){
-        if(dataUltimoReajuste.isBefore(data.plusMonths(12))){
-            throw new IllegalStateException();
+        if(data.isBefore(dataUltimoReajuste.plusMonths(12))){
+            throw new IllegalStateException("Reajuste somente de 12 em 12 meses!");
         }
+        int soma = 0;
+        double novoValor = getValorAluguel() + (porcentagem / 100 * valorAluguel);
         for (Pagamento p : pagamentos){
-            if(p.getVencimento().isAfter(data) && !p.isPago()){
-                this.setValorAluguel(getValorAluguel() + (porcentagem / 100 * valorAluguel));
+            if(p.getVencimento().isAfter(data) && !p.isPago()){ //se o vencimento da parcela está posterior à data informada e não está pago
+                this.setValorAluguel(novoValor);
+                p.atualizarValor(novoValor);
+                soma++;
             }
         }
-        System.out.println("Parcelas " + pagamentos.getFirst().getNumeroParcela() + " à " + pagamentos.getLast().getNumeroParcela() + "reajustadas!");
+        this.dataUltimoReajuste = data;
+        System.out.println("Próximas " + soma + " Parcelas reajustadas!");
     }
 
     public boolean estaInadimplente(LocalDate hoje){
@@ -145,8 +159,14 @@ public class Contrato {
     }
 
     public void encerrarContrato(LocalDate data){
+        List<Pagamento> semVencerNemPagar = new ArrayList<>();
+        for(Pagamento p : pagamentos){
+            if(p.getVencimento().isAfter(data) && !p.isPago()){ // Remove pagamentos que não venceram e não foram pagos
+                semVencerNemPagar.add(p);
+            }
+        }
+        pagamentos.removeAll(semVencerNemPagar);
         this.situacaoVigencia =  StatusLocacao.ENCERRADA;
-
     }
 
 }
