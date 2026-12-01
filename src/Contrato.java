@@ -1,4 +1,5 @@
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 public class Contrato {
@@ -17,11 +18,17 @@ public class Contrato {
     private Imovel imovel;
     private List<Inquilino> inquilino;
     private Garantia garantia;
-    private List<Pagamento> pagamentos;
+    private List<Pagamento> pagamentos = new ArrayList<>();
     private LocalDate dataUltimoReajuste;
 
     public Contrato(Imovel imovel, List<Inquilino> inquilino, Garantia garantia, double valorAluguel,
                     LocalDate dataInicio, int prazoMeses, double porcAdministracao) {
+        if(imovel.getValorAluguel() != valorAluguel) {
+            System.out.println("\n\n=-=-=-= AVISO =-=-=-=\n" +
+                    "O valor do aluguel informado difere do valor pré-cadastrado ao imóvel.\n" +
+                    "Valor pré cadastrado foi automaticamente alterado.\n\n");
+            imovel.setValorAluguel(valorAluguel);
+        }
         for(Inquilino i : inquilino){
             if(!i.getNomeLimpo()){
                 throw new IllegalArgumentException("O inquilino não possui nome limpo!");
@@ -29,11 +36,6 @@ public class Contrato {
         }
         if(!garantia.validarGarantia(imovel.getValorAluguel())){
             throw new IllegalArgumentException("A garantia não cumpre os requisitos!");
-        }
-        if(imovel.getValorAluguel() != valorAluguel){
-            System.out.println("\n\n=-=-=-= AVISO =-=-=-=\n" +
-                    "O valor do aluguel informado difere do valor pré-cadastrado ao imóvel.\n" +
-                    "Valor pré cadastrado foi automaticamente alterado.\n\n");
         }
         this.numero = proximoNumero++;
         this.imovel = imovel;
@@ -44,8 +46,10 @@ public class Contrato {
         this.prazoMeses = prazoMeses;
         this.porcAdministracao = porcAdministracao;
         this.situacaoVigencia = StatusLocacao.ATIVA;
-        imovel.setAlugado();
         this.dataUltimoReajuste = dataInicio;
+
+        imovel.setAlugado();
+        gerarPagamentos();
     }
     public Contrato(Imovel imovel, List<Inquilino> inquilino, Garantia garantia, double valorAluguel,
                     LocalDate dataInicio, int prazoMeses){
@@ -79,7 +83,7 @@ public class Contrato {
 
     private void gerarPagamentos(){
         for (int i = 1; i <= prazoMeses; i++){
-            pagamentos.add(new Pagamento(i, dataInicio.plusMonths(1), valorAluguel)); // Um por mês até o fim do prazo
+            pagamentos.add(new Pagamento(i, dataInicio.plusMonths(i), valorAluguel)); // Um por mês até o fim do prazo
         }
     }
 
@@ -91,10 +95,10 @@ public class Contrato {
         if(p.isPago()){
             throw new IllegalArgumentException("A parcela informada já está paga!");
         }
-        if(p.estaAtrasado(dataPagamento) && (multa == 0.0) || (juros == 0.0)){
+        if(p.estaAtrasado(dataPagamento) && ((multa == 0.0) || (juros == 0.0))){
             throw new IllegalArgumentException("Parcela vencida deve haver multa e juros calculado e informado!");
         }
-        if(!p.estaAtrasado(dataPagamento) && (multa == 0.0) || (juros == 0.0)){
+        if(!p.estaAtrasado(dataPagamento) && ((multa == 0.0) || (juros == 0.0))){
             p.darBaixa(dataPagamento);
         } else {
             p.darBaixa(dataPagamento, multa, juros);
@@ -123,15 +127,15 @@ public class Contrato {
     }
 
     public void reajustar(double porcentagem, LocalDate data){
-        if(!dataUltimoReajuste.isBefore(data.plusMonths(12))){
+        if(dataUltimoReajuste.isBefore(data.plusMonths(12))){
             throw new IllegalStateException();
         }
         for (Pagamento p : pagamentos){
             if(p.getVencimento().isAfter(data) && !p.isPago()){
-                setValorAluguel(getValorAluguel() + (porcentagem / 100 * valorAluguel));
+                this.setValorAluguel(getValorAluguel() + (porcentagem / 100 * valorAluguel));
             }
         }
-        System.out.println("Parcelas " + pagamentos.getFirst() + " à " + pagamentos.getLast() + "reajustadas!");
+        System.out.println("Parcelas " + pagamentos.getFirst().getNumeroParcela() + " à " + pagamentos.getLast().getNumeroParcela() + "reajustadas!");
     }
 
     public boolean estaInadimplente(LocalDate hoje){
