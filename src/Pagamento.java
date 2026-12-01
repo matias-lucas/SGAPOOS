@@ -8,11 +8,11 @@ public class Pagamento {
 
     private final int numeroParcela;
     private LocalDate vencimento;
-    private double valorAluguel;
+    private double valorAluguel;    //colocar em um contrutor;
     private LocalDate dataPagamento;
-    private double valorMulta;
-    private double valorJuros;
-    private double valorTotalPago;
+    private double valorMulta;  //colocar em um construtor;
+    private double valorJuros;  //colocar em um contrutor;
+    private double valorTotalPago;  //fazer ele cauculado
     private boolean pago;
     private boolean repassado;
 
@@ -25,7 +25,7 @@ public class Pagamento {
         setValorAluguel(valorAluguel);
     }
 
-    public double calcularValorDevido(LocalDate data) {
+    public double calcularValorDevido(LocalDate data) {     //fodase
         if (data == null) {
             throw new IllegalArgumentException("Data invalida");
         }
@@ -38,8 +38,8 @@ public class Pagamento {
         return valorAluguel + multa + juros;
     }
 
-    public double darBaixa(LocalDate data) {
-        if (data == null) {
+    public double darBaixa(LocalDate data) {        //vai receber data, valor juros e valor multa;
+        if (data == null) {                             
             throw new IllegalArgumentException("Data de pagamento invalida");
         }
         if (pago) {
@@ -59,14 +59,14 @@ public class Pagamento {
         return valorTotalPago;
     }
 
-    public boolean estaAtrasado(LocalDate hoje) {
+    public boolean estaAtrasado(LocalDate hoje) {       //
         if (hoje == null) {
             throw new IllegalArgumentException("Data invalida");
         }
         return !pago && hoje.compareTo(vencimento) > 0;
     }
 
-    public void atualizarValor(double novoValor) {
+    public void atualizarValor(double novoValor) {      //fodase;
         setValorAluguel(novoValor);
     }
 
