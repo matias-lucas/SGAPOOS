@@ -146,7 +146,7 @@ public class Contrato {
     }
 
     public void reajustar(double porcentagem, LocalDate data){
-        if(data.isBefore(dataUltimoReajuste.plusMonths(12))){
+        if(data.isBefore(dataUltimoReajuste.plusMonths(12))){ // se a data menos q 12 meses após o ultimo reajuste
             throw new IllegalStateException("Reajuste somente de 12 em 12 meses!");
         }
         int soma = 0;
