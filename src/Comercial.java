@@ -1,3 +1,5 @@
+import java.util.List;
+
 public class Comercial extends Imovel{
     public enum TiposComerciais {
         LOJA, SALA, GALPAO;
@@ -8,7 +10,7 @@ public class Comercial extends Imovel{
     private int vagasEstacionamento;
 
     public Comercial(String tituloImovel, String endereco, double valorAluguel, Double areaTotal,
-                     String descCompleta, Proprietario proprietario,
+                     String descCompleta, List<Proprietario> proprietario,
                      TiposComerciais tipoImovel, int qtdBanheiros, int vagasEstacionamento) {
         super(tituloImovel, endereco, valorAluguel, areaTotal,  descCompleta, proprietario);
         this.tipoImovel = tipoImovel;
@@ -16,14 +18,14 @@ public class Comercial extends Imovel{
         this.vagasEstacionamento = vagasEstacionamento;
     }
     public Comercial(String tituloImovel, String endereco, double valorAluguel,
-                     String descCompleta, Proprietario proprietario,
+                     String descCompleta, List<Proprietario> proprietario,
                      TiposComerciais tipoImovel, int qtdBanheiros, int vagasEstacionamento) {
         this(tituloImovel, endereco, valorAluguel, null,
                 descCompleta, proprietario,
                 tipoImovel, qtdBanheiros, vagasEstacionamento);
     }
     public Comercial(String tituloImovel, String endereco, double valorAluguel,
-                     Proprietario proprietario,
+                     List<Proprietario> proprietario,
                      TiposComerciais tipoImovel, int qtdBanheiros, int vagasEstacionamento){
         this(tituloImovel, endereco, valorAluguel, null, null,
                 proprietario, tipoImovel, qtdBanheiros, vagasEstacionamento);
