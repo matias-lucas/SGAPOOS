@@ -17,14 +17,14 @@ public class Comercial extends Imovel{
         this.qtdBanheiros = qtdBanheiros;
         this.vagasEstacionamento = vagasEstacionamento;
     }
-    public Comercial(String tituloImovel, String endereco, double valorAluguel,
+    public Comercial(String tituloImovel, String endereco, double valorAluguel,     // Sem área informada
                      String descCompleta, List<Proprietario> proprietario,
                      TiposComerciais tipoImovel, int qtdBanheiros, int vagasEstacionamento) {
         this(tituloImovel, endereco, valorAluguel, null,
                 descCompleta, proprietario,
                 tipoImovel, qtdBanheiros, vagasEstacionamento);
     }
-    public Comercial(String tituloImovel, String endereco, double valorAluguel,
+    public Comercial(String tituloImovel, String endereco, double valorAluguel,         // Sem área e sem descrição
                      List<Proprietario> proprietario,
                      TiposComerciais tipoImovel, int qtdBanheiros, int vagasEstacionamento){
         this(tituloImovel, endereco, valorAluguel, null, null,
