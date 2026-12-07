@@ -55,6 +55,9 @@ public class Repasse {
     }
 
     public String gerarExtrato() {
-        return "Data: " + this.data + "\nProprietário: " + this.proprietario + "\nValor Bruto: R$" + this.valorBruto + "\nValor Líquido: R$" + this.valorLiquido;
+        return "Data: " + this.getData() +
+                "\nProprietário: " + this.getProprietario().getNome() +
+                "\nValor Bruto: R$" + this.getValorBruto() +
+                "\nValor Líquido: R$" + this.getValorLiquido();
     }
 }

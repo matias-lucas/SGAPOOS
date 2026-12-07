@@ -20,7 +20,7 @@ public abstract class Imovel {
         this.valorAluguel = valorAluguel;
         this.areaTotal = areaTotal;
         this.descCompleta = descCompleta;
-        this.proprietario = new ArrayList<>(proprietario); // Criei uma cópia pro encapsulamento funcionar
+        this.proprietario = new ArrayList<>(proprietario); // cópia pro encapsulamento funcionar
     }
     protected Imovel(String tituloImovel, String endereco, double valorAluguel,
                      String descCompleta, List<Proprietario> proprietario){

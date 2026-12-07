@@ -19,14 +19,14 @@ public class Residencial extends Imovel {
         this.qtdBanheiros = qtdBanheiros;
         this.qtdVagasGaragem = qtdVagasGaragem;
     }
-    public Residencial(String tituloImovel, String endereco, double valorAluguel,
+    public Residencial(String tituloImovel, String endereco, double valorAluguel, // Sem área
                        String descCompleta, List<Proprietario> proprietario,
                        TiposResidenciais tipoImovel, int qtdQuartos, int qtdBanheiros, int qtdVagasGaragem) {
         this(tituloImovel, endereco, valorAluguel, null,
                 descCompleta, proprietario,
                 tipoImovel, qtdQuartos, qtdBanheiros, qtdVagasGaragem);
     }
-    public Residencial(String tituloImovel, String endereco, double valorAluguel,
+    public Residencial(String tituloImovel, String endereco, double valorAluguel, // Sem área e sem descrição
                        List<Proprietario> proprietario,
                        TiposResidenciais tipoImovel, int qtdQuartos, int qtdBanheiros, int qtdVagasGaragem) {
         this(tituloImovel, endereco, valorAluguel, null, null,
