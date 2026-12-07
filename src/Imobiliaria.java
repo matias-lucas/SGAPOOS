@@ -18,27 +18,16 @@ public class Imobiliaria {
         this.repasses = new ArrayList<>();
     }
 
-    // ==========================================
-    // 1. CADASTROS
-    // ==========================================
-
     public void cadastrarPessoa(Pessoa pessoa) {
         if (pessoa == null) {
-            throw new IllegalArgumentException("A pessoa não pode ser nula.");
-        }
-        // Evita cadastrar CPF duplicado no mesmo papel (ex: dois Inquilinos com mesmo CPF)
-        for (Pessoa p : this.pessoas) {
-            if (p.getCpf().equals(pessoa.getCpf()) && p.getClass().equals(pessoa.getClass())) {
-                throw new IllegalStateException("Já existe um cadastro de "
-                        + pessoa.getClass().getSimpleName() + " com o CPF " + pessoa.getCpf());
-            }
+            throw new IllegalArgumentException("É nescessário o cadastro de uma pessoa.");
         }
         this.pessoas.add(pessoa);
     }
 
     public void cadastrarImovel(Imovel imovel) {
         if (imovel == null) {
-            throw new IllegalArgumentException("O imóvel não pode ser nulo.");
+            throw new IllegalArgumentException("É nescessário o cadastro de um imóvel.");
         }
         if (this.imoveis.contains(imovel)) {
             throw new IllegalStateException("Este imóvel já está cadastrado na imobiliária.");
@@ -46,11 +35,7 @@ public class Imobiliaria {
         this.imoveis.add(imovel);
     }
 
-    // ==========================================
-    // 2. GESTÃO DE CONTRATOS E OPERAÇÕES
-    // ==========================================
-
-    // Com taxa personalizada (conforme UML)
+    //Posssibilidade de negociar a taxa de 10%
     public Contrato criarContrato(Imovel imovel, List<Inquilino> inquilinos, Garantia garantia,
                                   LocalDate inicio, int prazoMeses, double taxaAdministracao) {
         validarPreRequisitosContrato(imovel, inquilinos, garantia);
@@ -62,20 +47,21 @@ public class Imobiliaria {
         return novoContrato;
     }
 
-    // Sobrecarga usando a taxa padrão de 10% definida em Contrato
+    //Taxa padrão 10%
     public Contrato criarContrato(Imovel imovel, List<Inquilino> inquilinos, Garantia garantia,
                                   LocalDate inicio, int prazoMeses) {
         validarPreRequisitosContrato(imovel, inquilinos, garantia);
 
         Contrato novoContrato = new Contrato(
                 imovel, inquilinos, garantia, imovel.getValorAluguel(), inicio, prazoMeses
+
         );
         this.contratos.put(novoContrato.getNumero(), novoContrato);
         return novoContrato;
     }
 
     private void validarPreRequisitosContrato(Imovel imovel, List<Inquilino> inquilinos, Garantia garantia) {
-        if (imovel == null || inquilinos == null || inquilinos.isEmpty() || garantia == null) {
+        if (imovel == null || inquilinos == null || inquilinos.size() == 0 || garantia == null) {
             throw new IllegalArgumentException("Imóvel, inquilinos e garantia são obrigatórios.");
         }
         if (!this.imoveis.contains(imovel)) {
@@ -88,13 +74,13 @@ public class Imobiliaria {
         }
     }
 
-    // Pagamento em dia (assinatura do UML)
+    //Pagamento em dia
     public Pagamento registrarPagamento(Contrato contrato, int numeroParcela, LocalDate data) {
         Contrato c = validarContratoExistente(contrato);
         return c.registrarPagamento(numeroParcela, data);
     }
 
-    // Sobrecarga para pagamento em atraso (exige multa e juros na classe Pagamento do projeto)
+    //pagamento em atraso(com multa e juros)
     public Pagamento registrarPagamento(Contrato contrato, int numeroParcela, LocalDate data,
                                         double multa, double juros) {
         Contrato c = validarContratoExistente(contrato);
@@ -107,7 +93,7 @@ public class Imobiliaria {
         this.repasses.addAll(novosRepasses);
         return novosRepasses;
     }
-
+    //reajuste anual
     public void reajustarContrato(Contrato contrato, double percentual, LocalDate data) {
         Contrato c = validarContratoExistente(contrato);
         c.reajustar(percentual, data);
@@ -125,15 +111,13 @@ public class Imobiliaria {
         return this.contratos.get(contrato.getNumero());
     }
 
-    // ==========================================
-    // 3. CONSULTAS E RELATÓRIOS
-    // ==========================================
+    //CONSULTAS E RELATÓRIOS
 
     public List<Imovel> listarImoveis() {
-        return new ArrayList<>(this.imoveis); // Cópia defensiva (protege a lista interna)
+        return this.imoveis;
     }
 
-    // Sobrecarga: filtra por disponíveis (true) ou alugados (false)
+    //filtro de disponíveis ou alugados
     public List<Imovel> listarImoveis(boolean disponivel) {
         List<Imovel> filtrados = new ArrayList<>();
         for (Imovel imovel : this.imoveis) {
@@ -146,11 +130,11 @@ public class Imobiliaria {
 
     public List<Contrato> listarContratos() {
         return new ArrayList<>(this.contratos.values());
-    }
+    }//transforma map em list
 
     public Contrato buscarContrato(int numero) {
         Contrato encontrado = this.contratos.get(numero);
-        if (encontrado == null) {
+        if (encontrado == null) {//confere por causa do hashmap e o erro de java
             throw new IllegalArgumentException("Contrato nº " + numero + " não encontrado.");
         }
         return encontrado;
@@ -158,12 +142,12 @@ public class Imobiliaria {
 
     public List<Pagamento> listarPagamentos(Contrato contrato) {
         Contrato c = validarContratoExistente(contrato);
-        return new ArrayList<>(c.getPagamentos());
+        return c.getPagamentos();
     }
 
     public List<Contrato> listarInadimplentes(LocalDate hoje) {
         if (hoje == null) {
-            throw new IllegalArgumentException("A data de referência não pode ser nula.");
+            throw new IllegalArgumentException("É necessário informar uma data de referência.");
         }
         List<Contrato> inadimplentes = new ArrayList<>();
         for (Contrato c : this.contratos.values()) {
@@ -176,11 +160,11 @@ public class Imobiliaria {
 
     public List<Repasse> listarRepasses(Proprietario proprietario) {
         if (proprietario == null) {
-            throw new IllegalArgumentException("O proprietário não pode ser nulo.");
+            throw new IllegalArgumentException("É necessário informar um Proprietario.");
         }
         List<Repasse> resultado = new ArrayList<>();
         for (Repasse r : this.repasses) {
-            if (r.getProprietario().equals(proprietario)) {
+            if (proprietario.equals(r.getProprietario())) {
                 resultado.add(r);
             }
         }

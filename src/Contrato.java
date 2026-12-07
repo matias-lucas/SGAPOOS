@@ -3,7 +3,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Contrato {
-    private enum StatusLocacao {
+    public enum StatusLocacao {
         ATIVA, VENCIDO, ATIVA_PRORROGADA, ENCERRADA;
     }
     private final static double PORC_ADM_PADRAO = 10.0;
