@@ -1,7 +1,7 @@
 public class Fiador extends Pessoa {
 
-    private Double rendaMensal;
-    private Boolean possuiImovel;
+    private double rendaMensal;
+    private boolean possuiImovel;
     private boolean nomeLimpo;
 
     public Fiador (String nome, String cpf, String telefone,
@@ -10,9 +10,6 @@ public class Fiador extends Pessoa {
         this.rendaMensal = rendaMensal;
         this.nomeLimpo = nomeLimpo;
         this.possuiImovel = possuiImovel;
-    }
-    public Fiador (String nome, String cpf, String telefone, boolean nomeLimpo){
-        this(nome, cpf, telefone, null, null, nomeLimpo);
     }
 
     public Double getRendaMensal(){

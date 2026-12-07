@@ -33,7 +33,6 @@ public class Pagamento {
         } else if(this.estaAtrasado(data) && (multa <= 0 || juros <= 0)){
             throw new IllegalStateException("Parcela vencida. Informe multa e juros.");
         } else {
-            this.pago = true;
             this.dataPagamento = data;
             // \/ Se estiver atrasado, atribui a multa e juros informada, se não tiver só atribui o valor
             if(this.estaAtrasado(data)){
@@ -43,11 +42,12 @@ public class Pagamento {
             } else if(!this.estaAtrasado(data)) {
                 this.valorTotalPago = this.valorAluguel;
             }
+            this.pago = true;
         }
     }
     // baixa sem multa e sem juros
     public void darBaixa(LocalDate data) {
-        if (!this.estaAtrasado(data)){
+        if (this.estaAtrasado(data)){
             throw new IllegalStateException("Parcela vencida, informe multa e juros");
         } else {
             darBaixa(data, 0.0, 0.0);

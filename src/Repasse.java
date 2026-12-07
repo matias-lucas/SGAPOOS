@@ -82,15 +82,10 @@ public class Repasse {
 
     public String gerarExtrato() {
 
-        return "Data: " + this.data
-                + "\nProprietário: " + this.proprietario.getNome()
-                + "\nValor Bruto: R$ " + String.format("%.2f", this.valorBruto)
-                + "\nValor Líquido: R$ " + String.format("%.2f", this.valorLiquido);
-
         return "Data: " + this.getData() +
                 "\nProprietário: " + this.getProprietario().getNome() +
-                "\nValor Bruto: R$" + this.getValorBruto() +
-                "\nValor Líquido: R$" + this.getValorLiquido();
+                "\nValor Bruto: R$" + String.format("%.2f", this.getValorBruto()) +
+                "\nValor Líquido: R$" + String.format("%.2f", this.getValorLiquido());
 
     }
 }
