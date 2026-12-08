@@ -202,9 +202,10 @@ public class Contrato {
             repasse.add(new Repasse(data, valorBruto, valorLiquido, this.getImovel().getProprietarios().getFirst(), p));
         } else {
             List<Proprietario> donos = this.getImovel().getProprietarios();
+            double brutoPorDono = valorBruto / donos.size();
             double liquidoPorDono = valorLiquido / donos.size();
             for(Proprietario dono : donos){
-                repasse.add(new Repasse(data, valorBruto, liquidoPorDono, dono, p));
+                repasse.add(new Repasse(data, brutoPorDono, liquidoPorDono, dono, p));
             }
         }
         p.marcarComoRepassado(data);
