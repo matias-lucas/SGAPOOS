@@ -19,6 +19,11 @@ public class Imobiliaria {
     }
 
     public void cadastrarPessoa(Pessoa pessoa) {
+        for(Pessoa p : pessoas){
+            if(p.getCpf().equals(pessoa.getCpf())){
+                throw new IllegalArgumentException("Pessoa já cadastrada");
+            }
+        }
         if (pessoa == null) {
             throw new IllegalArgumentException("É nescessário o cadastro de uma pessoa.");
         }
