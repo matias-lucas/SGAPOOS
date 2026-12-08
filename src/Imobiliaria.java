@@ -42,42 +42,26 @@ public class Imobiliaria {
         this.imoveis.add(imovel);
     }
 
-    public Contrato criarContrato(Imovel imovel, List<Inquilino> inquilinos, Garantia garantia,
-                                  LocalDate inicio, int prazoMeses, double taxaAdministracao) {
-        validarPreRequisitosContrato(imovel, inquilinos, garantia);
-
-        Contrato novoContrato = new Contrato(
-                imovel, inquilinos, garantia, imovel.getValorAluguel(), inicio, prazoMeses, taxaAdministracao
-        );
-        this.contratos.put(novoContrato.getNumero(), novoContrato);
-        return novoContrato;
+    public void criarContrato(Imovel imovel, List<Inquilino> inquilinos, Garantia garantia, double valorAluguel,
+                                  LocalDate dataInicio, int prazoMeses, double porcAdministracao) {
+        if (!imoveis.contains(imovel) || !pessoas.contains(inquilinos)) {
+            throw new IllegalArgumentException("Imóvel não cadastrado");
+        }
+        if (!imovel.isDisponivel()){
+            throw new IllegalStateException("Imóvel indisponível");
+        }
+        Contrato contratoCriado = new Contrato(imovel, inquilinos, garantia, valorAluguel,
+                                                dataInicio, prazoMeses, porcAdministracao);
+        contratos.put(contratoCriado.getNumero(), contratoCriado);
+        imovel.setAlugado();
     }
 
-    //Taxa padrão 10%
-    public Contrato criarContrato(Imovel imovel, List<Inquilino> inquilinos, Garantia garantia,
-                                  LocalDate inicio, int prazoMeses) {
-        validarPreRequisitosContrato(imovel, inquilinos, garantia);
+    // taxa padrão de 10%
+    public void criarContrato(Imovel imovel, List<Inquilino> inquilinos, Garantia garantia, double valorAluguel,
+                              LocalDate dataInicio, int prazoMeses){
 
-        Contrato novoContrato = new Contrato(
-                imovel, inquilinos, garantia, imovel.getValorAluguel(), inicio, prazoMeses
-
-        );
-        this.contratos.put(novoContrato.getNumero(), novoContrato);
-        return novoContrato;
-    }
-
-    private void validarPreRequisitosContrato(Imovel imovel, List<Inquilino> inquilinos, Garantia garantia) {
-        if (imovel == null || inquilinos == null || inquilinos.size() == 0 || garantia == null) {
-            throw new IllegalArgumentException("Imóvel, inquilinos e garantia são obrigatórios.");
-        }
-        if (!this.imoveis.contains(imovel)) {
-            throw new IllegalStateException("O imóvel precisa estar cadastrado na imobiliária antes de alugar.");
-        }
-        for (Inquilino i : inquilinos) {
-            if (!this.pessoas.contains(i)) {
-                throw new IllegalStateException("O inquilino " + i.getNome() + " não está cadastrado na imobiliária.");
-            }
-        }
+        criarContrato(imovel, inquilinos, garantia, valorAluguel,
+                      dataInicio, prazoMeses, Contrato.PORC_ADM_PADRAO);
     }
 
     //Pagamento em dia

@@ -6,7 +6,7 @@ public class Contrato {
     public enum StatusLocacao {
         ATIVA, VENCIDO, ATIVA_PRORROGADA, ENCERRADA;
     }
-    private final static double PORC_ADM_PADRAO = 10.0;
+    public final static double PORC_ADM_PADRAO = 10.0;
 
     private static int proximoNumero = 1;
     private final int numero;
