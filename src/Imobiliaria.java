@@ -19,7 +19,7 @@ public class Imobiliaria {
     }
 
     public void cadastrarPessoa(Pessoa pessoa) {
-        if (pessoas == null) {
+        if (pessoa == null) {
             throw new IllegalArgumentException("Informe uma pessoa");
         }
         for(Pessoa p : pessoas){
@@ -56,7 +56,6 @@ public class Imobiliaria {
         Contrato contratoCriado = new Contrato(imovel, inquilinos, garantia, valorAluguel,
                                                 dataInicio, prazoMeses, porcAdministracao);
         contratos.put(contratoCriado.getNumero(), contratoCriado);
-        imovel.setAlugado();
     }
 
     // taxa padrão de 10%
@@ -127,8 +126,8 @@ public class Imobiliaria {
 
 
 
-    public List<Pagamento> listarPagamentos(Contrato contrato) {
-        Contrato c = validarContratoExistente(contrato);
+    public List<Pagamento> listarPagamentos (int numeroContrato) {
+        Contrato c = buscarContrato(numeroContrato);
         return c.getPagamentos();
     }
 

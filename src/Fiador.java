@@ -12,19 +12,19 @@ public class Fiador extends Pessoa {
         this.possuiImovel = possuiImovel;
     }
 
-    public Double getRendaMensal(){
+    public double getRendaMensal(){
         return rendaMensal;
     }
     public void setRendaMensal(Double rendaMensal){
         this.rendaMensal = rendaMensal;
     }
-    public Boolean getPossuiImovel(){
+    public boolean getPossuiImovel(){
         return possuiImovel;
     }
     public void setPossuiImovel(Boolean possuiImovel){
         this.possuiImovel = possuiImovel;
     }
-    public Boolean getNomeLimpo(){
+    public boolean getNomeLimpo(){
         return nomeLimpo;
     }
     public void setNomeLimpo(Boolean nomeLimpo){
