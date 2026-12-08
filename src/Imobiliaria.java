@@ -25,17 +25,17 @@ public class Imobiliaria {
             }
         }
         if (pessoa == null) {
-            throw new IllegalArgumentException("É nescessário o cadastro de uma pessoa.");
+            throw new IllegalArgumentException("É necessário o cadastro de uma pessoa.");
         }
         this.pessoas.add(pessoa);
     }
 
     public void cadastrarImovel(Imovel imovel) {
         if (imovel == null) {
-            throw new IllegalArgumentException("É nescessário o cadastro de um imóvel.");
+            throw new IllegalArgumentException("É necessário o cadastro de um imóvel.");
         }
         if (this.imoveis.contains(imovel)) {
-            throw new IllegalStateException("Este imóvel já está cadastrado na imobiliária.");
+            throw new IllegalStateException("Imóvel já cadastrado!");
         }
         this.imoveis.add(imovel);
     }
@@ -140,7 +140,7 @@ public class Imobiliaria {
     public Contrato buscarContrato(int numero) {
         Contrato encontrado = this.contratos.get(numero);
         if (encontrado == null) {//confere por causa do hashmap e o erro de java
-            throw new IllegalArgumentException("Contrato nº " + numero + " não encontrado.");
+            throw new IllegalArgumentException("Contrato n. " + numero + " não encontrado.");
         }
         return encontrado;
     }
