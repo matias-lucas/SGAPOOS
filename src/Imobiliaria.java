@@ -19,13 +19,13 @@ public class Imobiliaria {
     }
 
     public void cadastrarPessoa(Pessoa pessoa) {
+        if (pessoas == null) {
+            throw new IllegalArgumentException("Informe uma pessoa");
+        }
         for(Pessoa p : pessoas){
             if(p.getCpf().equals(pessoa.getCpf())){
-                throw new IllegalArgumentException("Pessoa já cadastrada");
+                throw new IllegalArgumentException("CPF já consta na base de dados, essa pessoa já foi cadastrada!");
             }
-        }
-        if (pessoa == null) {
-            throw new IllegalArgumentException("É necessário o cadastro de uma pessoa.");
         }
         this.pessoas.add(pessoa);
     }
@@ -34,13 +34,14 @@ public class Imobiliaria {
         if (imovel == null) {
             throw new IllegalArgumentException("É necessário o cadastro de um imóvel.");
         }
-        if (this.imoveis.contains(imovel)) {
-            throw new IllegalStateException("Imóvel já cadastrado!");
+        for (Imovel i : imoveis){
+            if(i.getEndereco().equals(imovel.getEndereco())){
+                throw new IllegalArgumentException("Imóvel já cadastrado!");
+            }
         }
         this.imoveis.add(imovel);
     }
 
-    //Posssibilidade de negociar a taxa de 10%
     public Contrato criarContrato(Imovel imovel, List<Inquilino> inquilinos, Garantia garantia,
                                   LocalDate inicio, int prazoMeses, double taxaAdministracao) {
         validarPreRequisitosContrato(imovel, inquilinos, garantia);
