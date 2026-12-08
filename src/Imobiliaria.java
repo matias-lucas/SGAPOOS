@@ -44,8 +44,11 @@ public class Imobiliaria {
 
     public void criarContrato(Imovel imovel, List<Inquilino> inquilinos, Garantia garantia, double valorAluguel,
                                   LocalDate dataInicio, int prazoMeses, double porcAdministracao) {
-        if (!imoveis.contains(imovel) || !pessoas.contains(inquilinos)) {
+        if (!this.imoveis.contains(imovel)) {
             throw new IllegalArgumentException("Imóvel não cadastrado");
+        }
+        if (!pessoas.containsAll(inquilinos)) {
+            throw new IllegalArgumentException("Inquilino não cadastrado");
         }
         if (!imovel.isDisponivel()){
             throw new IllegalStateException("Imóvel indisponível");
@@ -64,44 +67,44 @@ public class Imobiliaria {
                       dataInicio, prazoMeses, Contrato.PORC_ADM_PADRAO);
     }
 
-    //Pagamento em dia
-    public Pagamento registrarPagamento(Contrato contrato, int numeroParcela, LocalDate data) {
-        Contrato c = validarContratoExistente(contrato);
+    public Pagamento registrarPagamento(int numeroContrato, int numeroParcela, LocalDate data){
+        Contrato c = buscarContrato(numeroContrato);
         return c.registrarPagamento(numeroParcela, data);
     }
 
-    //pagamento em atraso(com multa e juros)
-    public Pagamento registrarPagamento(Contrato contrato, int numeroParcela, LocalDate data,
-                                        double multa, double juros) {
-        Contrato c = validarContratoExistente(contrato);
+    public Pagamento registrarPagamento(int numeroContrato, int numeroParcela, LocalDate data,
+                                        double multa, double juros){
+        Contrato c = buscarContrato(numeroContrato);
         return c.registrarPagamento(numeroParcela, data, multa, juros);
     }
 
-    public List<Repasse> realizarRepasse(Contrato contrato, int numeroParcela, LocalDate data) {
-        Contrato c = validarContratoExistente(contrato);
-        List<Repasse> novosRepasses = c.gerarRepasse(numeroParcela, data);
-        this.repasses.addAll(novosRepasses);
-        return novosRepasses;
+    public List<Repasse> realizarRepasse(int numeroContrato, int numeroParcela, LocalDate data) {
+        Contrato c = buscarContrato(numeroContrato);
+        List<Repasse> novos = c.gerarRepasse(numeroParcela, data);
+        this.repasses.addAll(novos);
+        return novos;
     }
+
     //reajuste anual
-    public void reajustarContrato(Contrato contrato, double percentual, LocalDate data) {
-        Contrato c = validarContratoExistente(contrato);
+    public void reajustarContrato(int numeroContrato, double percentual, LocalDate data) {
+        Contrato c = buscarContrato(numeroContrato);
         c.reajustar(percentual, data);
     }
 
-    public void encerrarContrato(Contrato contrato, LocalDate data) {
-        Contrato c = validarContratoExistente(contrato);
+    public void encerrarContrato(int numeroContrato, LocalDate data) {
+        Contrato c = buscarContrato(numeroContrato);
         c.encerrarContrato(data);
     }
 
-    private Contrato validarContratoExistente(Contrato contrato) {
-        if (contrato == null || !this.contratos.containsKey(contrato.getNumero())) {
-            throw new IllegalArgumentException("Contrato inválido ou não registrado nesta imobiliária.");
-        }
-        return this.contratos.get(contrato.getNumero());
-    }
-
     //CONSULTAS E RELATÓRIOS
+
+    public Contrato buscarContrato(int numero) {
+        Contrato c = contratos.get(numero);
+        if (c == null){
+            throw new IllegalArgumentException("Contrato não existente.");
+        }
+        return c;
+    }
 
     public List<Imovel> listarImoveis() {
         return this.imoveis;
@@ -122,13 +125,7 @@ public class Imobiliaria {
         return new ArrayList<>(this.contratos.values());
     }//transforma map em list
 
-    public Contrato buscarContrato(int numero) {
-        Contrato encontrado = this.contratos.get(numero);
-        if (encontrado == null) {//confere por causa do hashmap e o erro de java
-            throw new IllegalArgumentException("Contrato n. " + numero + " não encontrado.");
-        }
-        return encontrado;
-    }
+
 
     public List<Pagamento> listarPagamentos(Contrato contrato) {
         Contrato c = validarContratoExistente(contrato);
