@@ -19,10 +19,10 @@ public class Fianca implements Garantia {
         boolean alguemTemImovel = false;
 
         for (Fiador f : fiadores) {
-            if (f == null || !Boolean.TRUE.equals(f.getNomeLimpo())) {
+            if (f == null || !f.getNomeLimpo()) {
                 return false;
             }
-            if (Boolean.TRUE.equals(f.getPossuiImovel())) {
+            if (f.getPossuiImovel()) {
                 alguemTemImovel = true;
             }
             somaRendaFiadores += f.getRendaMensal();
